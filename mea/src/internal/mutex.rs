@@ -1,16 +1,3 @@
-// Copyright 2024 tison <wander4096@gmail.com>
-//
-// Licensed under the Apache License, Version 2.0 (the "License");
-// you may not use this file except in compliance with the License.
-// You may obtain a copy of the License at
-//
-//     http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing, software
-// distributed under the License is distributed on an "AS IS" BASIS,
-// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-// See the License for the specific language governing permissions and
-// limitations under the License.
 
 use std::fmt;
 use std::sync::PoisonError;
@@ -18,9 +5,7 @@ use std::sync::PoisonError;
 pub(crate) struct Mutex<T: ?Sized>(std::sync::Mutex<T>);
 
 impl<T: ?Sized + fmt::Debug> fmt::Debug for Mutex<T> {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        self.0.fmt(f)
-    }
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { panic!("STUB: not implemented") }
 }
 
 impl<T> Mutex<T> {
@@ -28,9 +13,7 @@ impl<T> Mutex<T> {
         Self(std::sync::Mutex::new(t))
     }
 
-    pub(crate) fn lock(&self) -> std::sync::MutexGuard<'_, T> {
-        self.0.lock().unwrap_or_else(PoisonError::into_inner)
-    }
+    pub(crate) fn lock(&self) -> std::sync::MutexGuard<'_, T> { panic!("STUB: not implemented") }
 }
 
 #[cfg(test)]

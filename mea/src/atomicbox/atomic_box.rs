@@ -1,18 +1,3 @@
-// Copyright 2024 tison <wander4096@gmail.com>
-//
-// Licensed under the Apache License, Version 2.0 (the "License");
-// you may not use this file except in compliance with the License.
-// You may obtain a copy of the License at
-//
-//     http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing, software
-// distributed under the License is distributed on an "AS IS" BASIS,
-// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-// See the License for the specific language governing permissions and
-// limitations under the License.
-
-// This is derived from https://github.com/jorendorff/atomicbox/blob/07756444/src/atomic_box.rs.
 
 use std::fmt;
 use std::marker::PhantomData;
@@ -21,153 +6,45 @@ use std::ptr;
 use std::sync::atomic::AtomicPtr;
 use std::sync::atomic::Ordering;
 
-/// A type that holds a single `Box<T>` value and can be safely shared between threads.
 pub struct AtomicBox<T> {
     ptr: AtomicPtr<T>,
 
-    /// This effectively makes `AtomicBox<T>` non-`Send` and non-`Sync` if `T`
-    /// is non-`Send`.
     phantom: PhantomData<Box<T>>,
 }
 
-/// Mark `AtomicBox<T>` as safe to share across threads.
-///
-/// This is safe because shared access to an `AtomicBox<T>` does not provide
-/// shared access to any `T` value. However, it does provide the ability to get
-/// a `Box<T>` from another thread, so `T: Send` is required.
 unsafe impl<T> Sync for AtomicBox<T> where T: Send {}
 
 impl<T> AtomicBox<T> {
-    /// Creates a new `AtomicBox` with the given value.
-    ///
-    /// # Examples
-    ///
-    /// ```rust
-    /// use mea::atomicbox::AtomicBox;
-    ///
-    /// let atomic_box = AtomicBox::new(Box::new(0));
-    /// ```
-    pub fn new(value: Box<T>) -> AtomicBox<T> {
-        AtomicBox {
-            ptr: AtomicPtr::new(Box::into_raw(value)),
-            phantom: PhantomData,
-        }
-    }
+    
+    pub fn new(value: Box<T>) -> AtomicBox<T> { panic!("STUB: not implemented") }
 
-    /// Atomically set this `AtomicBox` to `other` and return the previous value.
-    ///
-    /// This does not allocate or free memory, and it neither clones nor drops
-    /// any values.  `other` is moved into `self`; the value previously in
-    /// `self` is returned.
-    ///
-    /// # Examples
-    ///
-    /// ```rust
-    /// use mea::atomicbox::AtomicBox;
-    ///
-    /// let atom = AtomicBox::new(Box::new("one"));
-    /// let prev_value = atom.swap(Box::new("two"));
-    /// assert_eq!(*prev_value, "one");
-    /// ```
-    pub fn swap(&self, other: Box<T>) -> Box<T> {
-        let mut result = other;
-        self.swap_mut(&mut result);
-        result
-    }
+    pub fn swap(&self, other: Box<T>) -> Box<T> { panic!("STUB: not implemented") }
 
-    /// Atomically set this `AtomicBox` to `other` and drop its previous value.
-    ///
-    /// The `AtomicBox` takes ownership of `other`.
-    ///
-    /// # Examples
-    ///
-    /// ```rust
-    /// use mea::atomicbox::AtomicBox;
-    ///
-    /// let atom = AtomicBox::new(Box::new("one"));
-    /// atom.store(Box::new("two"));
-    /// assert_eq!(atom.into_inner(), Box::new("two"));
-    /// ```
-    pub fn store(&self, other: Box<T>) {
-        self.swap(other);
-    }
+    pub fn store(&self, other: Box<T>) { panic!("STUB: not implemented") }
 
-    /// Atomically swaps the contents of this `AtomicBox` with the contents of `other`.
-    ///
-    /// This does not allocate or free memory, and it neither clones nor drops
-    /// any values. The pointers in `*other` and `self` are simply exchanged.
-    ///
-    /// # Examples
-    ///
-    /// ```rust
-    /// use mea::atomicbox::AtomicBox;
-    ///
-    /// let atom = AtomicBox::new(Box::new("one"));
-    /// let mut boxed = Box::new("two");
-    /// atom.swap_mut(&mut boxed);
-    /// assert_eq!(*boxed, "one");
-    /// ```
-    pub fn swap_mut(&self, other: &mut Box<T>) {
-        let other_ptr = Box::into_raw(unsafe { ptr::read(other) });
-        let ptr = self.ptr.swap(other_ptr, Ordering::AcqRel);
-        unsafe { ptr::write(other, Box::from_raw(ptr)) };
-    }
+    pub fn swap_mut(&self, other: &mut Box<T>) { panic!("STUB: not implemented") }
 
-    /// Consume this `AtomicBox`, returning the last box value it contained.
-    ///
-    /// # Examples
-    ///
-    /// ```rust
-    /// use mea::atomicbox::AtomicBox;
-    ///
-    /// let atom = AtomicBox::new(Box::new("hello"));
-    /// assert_eq!(atom.into_inner(), Box::new("hello"));
-    /// ```
-    pub fn into_inner(mut self) -> Box<T> {
-        let result = unsafe { Box::from_raw(*self.ptr.get_mut()) };
-        mem::forget(self);
-        result
-    }
+    pub fn into_inner(mut self) -> Box<T> { panic!("STUB: not implemented") }
 
-    /// Returns a mutable reference to the contained value.
-    ///
-    /// This is safe because it borrows the `AtomicBox` mutably, which ensures
-    /// that no other threads can concurrently access either the atomic pointer field
-    /// or the boxed data it points to.
-    pub fn get_mut(&mut self) -> &mut T {
-        unsafe { &mut **self.ptr.get_mut() }
-    }
+    pub fn get_mut(&mut self) -> &mut T { panic!("STUB: not implemented") }
 }
 
 impl<T> Drop for AtomicBox<T> {
-    /// Dropping an `AtomicBox<T>` drops the final `Box<T>` value stored in it.
-    fn drop(&mut self) {
-        let ptr = *self.ptr.get_mut();
-        unsafe { drop(Box::from_raw(ptr)) }
-    }
+    
+    fn drop(&mut self) { panic!("STUB: not implemented") }
 }
 
 impl<T> Default for AtomicBox<T>
 where
     Box<T>: Default,
 {
-    /// The default `AtomicBox<T>` value boxes the default `T` value.
-    fn default() -> AtomicBox<T> {
-        AtomicBox::new(Default::default())
-    }
+    
+    fn default() -> AtomicBox<T> { panic!("STUB: not implemented") }
 }
 
 impl<T> fmt::Debug for AtomicBox<T> {
-    /// The `{:?}` format of an `AtomicBox<T>` looks like `"AtomicBox(0x12341234)"`.
-    /// The address is the address of the `Box` allocation, not the address of
-    /// the `AtomicBox`.
-    fn fmt(&self, f: &mut fmt::Formatter) -> Result<(), fmt::Error> {
-        let p = self.ptr.load(Ordering::Relaxed);
-        f.write_str("AtomicBox(")?;
-        fmt::Pointer::fmt(&p, f)?;
-        f.write_str(")")?;
-        Ok(())
-    }
+    
+    fn fmt(&self, f: &mut fmt::Formatter) -> Result<(), fmt::Error> { panic!("STUB: not implemented") }
 }
 
 #[cfg(test)]
@@ -213,13 +90,13 @@ mod tests {
         let p2 = format!("{box2:p}");
         assert_ne!(p2, p1);
 
-        let box3 = atom.swap(box2); // box1 out, box2 in
+        let box3 = atom.swap(box2); 
         let p3 = format!("{box3:p}");
-        assert_eq!(p3, p1); // box3 is box1
+        assert_eq!(p3, p1); 
 
-        let box4 = atom.swap(Box::new(5)); // box2 out, throwaway value in
+        let box4 = atom.swap(Box::new(5)); 
         let p4 = format!("{box4:p}");
-        assert_eq!(p4, p2); // box4 is box2
+        assert_eq!(p4, p2); 
     }
 
     #[test]
@@ -277,8 +154,6 @@ mod tests {
             }
         }
 
-        // Don't forget the data still in `abox`!
-        // There are NTHREADS+1 vectors in all.
         for val in *abox.swap(Box::new(vec![])) {
             counts[val as usize] += 1;
         }
